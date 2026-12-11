@@ -2,6 +2,7 @@ import requests
 import json
 import sys
 import io
+import os
 
 try:
     import pyttsx3
@@ -31,6 +32,8 @@ except ImportError:
 VOICE_AVAILABLE = SD_AVAILABLE and SR_AVAILABLE
 
 BACKEND_URL = "http://localhost:8000"
+ACCESS_TOKEN = os.getenv("JARVIS_ACCESS_TOKEN", "").strip()
+AUTH_HEADERS = {"Authorization": f"Bearer {ACCESS_TOKEN}"} if ACCESS_TOKEN else {}
 WAKE_WORDS   = ["hey jarvis", "jarvis", "ok jarvis"]
 SAMPLE_RATE  = 16000
 RECORD_SECS  = 6   # max seconds to listen
@@ -112,7 +115,8 @@ def send_streaming(prompt: str) -> tuple[str, str | None]:
             f"{BACKEND_URL}/chat/stream",
             json={"prompt": prompt},
             stream=True,
-            timeout=60
+            timeout=60,
+            headers=AUTH_HEADERS
         ) as res:
             res.raise_for_status()
             print("\nJARVIS: ", end="", flush=True)
@@ -162,7 +166,7 @@ def send_streaming(prompt: str) -> tuple[str, str | None]:
 # ===== HISTORY / STATS =====
 def show_history():
     try:
-        res = requests.get(f"{BACKEND_URL}/history?limit=5", timeout=10)
+        res = requests.get(f"{BACKEND_URL}/history?limit=5", timeout=10, headers=AUTH_HEADERS)
         data = res.json()
         print("\n─── Last 5 interactions ───────────────────")
         for item in reversed(data["history"]):
@@ -179,7 +183,7 @@ def show_history():
 
 def show_stats():
     try:
-        res = requests.get(f"{BACKEND_URL}/stats", timeout=10)
+        res = requests.get(f"{BACKEND_URL}/stats", timeout=10, headers=AUTH_HEADERS)
         data = res.json()
         print(f"\n  Total interactions: {data['total_interactions']}")
         if data["tool_usage"]:
@@ -196,6 +200,12 @@ def main():
     print("  Backend: http://localhost:8000")
     print("  Web UI:  http://localhost:8000/ui")
     print("=" * 52)
+
+    if not ACCESS_TOKEN:
+        print("ERROR: Sign in through the JARVIS web UI, then set JARVIS_ACCESS_TOKEN.")
+        print('PowerShell: $env:JARVIS_ACCESS_TOKEN = "paste-your-access-token"')
+        print("Then restart this client.")
+        sys.exit(1)
 
     if VOICE_AVAILABLE:
         print(f"  Voice mode: ON  (mic ready, {RECORD_SECS}s per command)")
