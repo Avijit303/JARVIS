@@ -5,6 +5,8 @@ openai>=1.30.0
 pydantic>=2.0.0
 requests>=2.31.0
 python-dotenv>=1.0.0
+PyJWT>=2.8.0
+pwdlib[argon2]>=0.2.0
 
 # Voice (optional but recommended)
 pyttsx3>=2.90
@@ -12,5 +14,5 @@ SpeechRecognition>=3.10.0
 pyaudio>=0.2.14
 
 # Tools (optional)
-pyautogui>=0.9.54   # screenshot tool
-wikipedia>=1.4.0    # wikipedia tool
+pyautogui>=0.9.54
+wikipedia>=1.4.0
